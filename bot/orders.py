@@ -1,8 +1,11 @@
 import logging
 
+logger = logging.getLogger(__name__)
+
 def place_order(client, symbol, side, order_type, quantity, price=None):
-    
     try:
+        logger.info(f"Request: symbol={symbol}, side={side}, type={order_type}, qty={quantity}, price={price}")
+
         if order_type == "MARKET":
             order = client.futures_create_order(
                 symbol=symbol,
@@ -21,12 +24,12 @@ def place_order(client, symbol, side, order_type, quantity, price=None):
                 timeInForce="GTC"
             )
 
-        # ✅ ADD HERE
-        print(f"\n🔍 Full Response: {order}")
-
-        logging.info(f"Order Success: {order}")
+       
+        logger.info(f"Order Success: {order}")
         return order
 
     except Exception as e:
-        logging.error(f"Order Failed: {str(e)}")
+        logger.error(
+            f"Order Failed: symbol={symbol}, side={side}, type={order_type}, qty={quantity}, price={price}, error={str(e)}"
+        )
         raise

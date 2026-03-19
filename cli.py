@@ -1,13 +1,20 @@
 import argparse
+import logging
+
 from bot.client import get_client
 from bot.orders import place_order
 from bot.validators import validate_order
 from bot.logging_config import setup_logger
 
+
+logger = logging.getLogger(__name__)
+
+
 def main():
+    # ✅ Setup logging FIRST
     setup_logger()
 
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Trading Bot CLI")
 
     parser.add_argument("--symbol", required=True)
     parser.add_argument("--side", required=True)
@@ -18,6 +25,7 @@ def main():
     args = parser.parse_args()
 
     try:
+        # ✅ Validate input
         validate_order(
             args.symbol,
             args.side,
@@ -28,9 +36,10 @@ def main():
 
         client = get_client()
 
-        print("\n📌 Order Request:")
-        print(vars(args))
+        # ✅ Log CLI request (important)
+        logger.info(f"CLI Input: {vars(args)}")
 
+        # ✅ Place order
         order = place_order(
             client,
             args.symbol,
@@ -40,13 +49,16 @@ def main():
             args.price
         )
 
-        print("\n✅ Order Response:")
+        # ✅ Minimal user output (clean)
+        print("\n✅ Order Placed Successfully")
         print(f"Order ID: {order.get('orderId')}")
         print(f"Status: {order.get('status')}")
         print(f"Executed Qty: {order.get('executedQty')}")
 
     except Exception as e:
+        logger.error(f"CLI Error: {str(e)}")
         print(f"\n❌ Error: {str(e)}")
+
 
 if __name__ == "__main__":
     main()
